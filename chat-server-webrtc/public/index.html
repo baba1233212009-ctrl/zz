@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Чат</title>
+<style>
+body { font-family: sans-serif; max-width: 600px; margin: auto; padding-top: 20px; }
+#messages { list-style: none; padding: 0; }
+#messages li { background: #eee; margin-bottom: 5px; padding: 5px 10px; border-radius: 4px; }
+#msg { width: 80%; padding: 5px; }
+button { padding: 5px 10px; }
+</style>
+</head>
+<body>
+<h2>Чат</h2>
+<input id="msg" placeholder="Введите сообщение">
+<button onclick="send()">Отправить</button>
+<ul id="messages"></ul>
+
+<script>
+// Автоматически выбираем ws или wss в зависимости от протокола
+const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+const ws = new WebSocket(`${protocol}://${location.host}`);
+
+// Получаем сообщения от сервера и отображаем их
+ws.onmessage = e => {
+  const li = document.createElement('li');
+  li.textContent = e.data;
+  document.getElementById('messages').appendChild(li);
+};
+
+// Функция отправки сообщения
+function send() {
+  const input = document.getElementById('msg');
+  if(input.value.trim() === "") return; // пустое сообщение не отправлять
+  ws.send(input.value);
+  input.value = '';
+}
+</script>
+</body>
+</html>
